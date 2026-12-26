@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ErrandMesh — One goal. A whole agent network. Zero backend.</title>
+<meta name="description" content="ErrandMesh is an open agentic website: a public JSON agent network, executed entirely in your browser, that turns one life goal into an executable cross-site errand map.">
+<link rel="alternate" type="application/json" href="agent-network.json" title="ErrandMesh agent network">
+<style>
+:root{--bg:#0d1220;--panel:#161d33;--panel2:#1c2542;--ink:#eef1ff;--mut:#9aa6cc;--acc:#ffb84d;--acc2:#5ee0b8;--bad:#ff7a7a;--line:#2a3560}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#24306b,var(--bg));color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(30px,5vw,52px);margin:6px 0}h1 .mesh{color:var(--acc)}
+.tag{color:var(--mut);font-size:18px;max-width:720px;line-height:1.5}
+.badges span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:4px 6px 4px 0;font-size:13px;color:var(--acc2)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.scen{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.scen button{flex:1;min-width:150px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-size:16px;text-align:left}
+.scen button[aria-pressed="true"]{border-color:var(--acc);background:#2a2340}
+.scen small{display:block;color:var(--mut);margin-top:4px}
+.run{width:100%;padding:16px;margin-top:18px;border:0;border-radius:12px;background:var(--acc);color:#221600;font-size:18px;font-weight:700;cursor:pointer}
+.run:disabled{opacity:.5}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.agent{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2);opacity:.45;transition:all .4s}
+.agent.active{opacity:1;border-color:var(--acc);box-shadow:0 0 0 2px #ffb84d55}
+.agent.done{opacity:1;border-color:var(--acc2)}
+.agent b{display:block;margin-bottom:4px}.agent small{color:var(--mut);line-height:1.4;display:block}
+.agent .st{font-size:12px;margin-top:8px;color:var(--acc)}
+.agent.done .st{color:var(--acc2)}
+#log{font-family:ui-monospace,monospace;font-size:13px;color:var(--mut);white-space:pre-wrap;line-height:1.7;max-height:180px;overflow:auto}
+h2{margin:4px 0 12px}h3{color:var(--acc)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.errands{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.errand{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
+.errand a{color:var(--acc2)}
+.warn{border-left:4px solid var(--bad);padding:8px 12px;margin:8px 0;background:#2a1a26;border-radius:0 10px 10px 0}
+.ok{border-left:4px solid var(--acc2);padding:8px 12px;background:#14291f;border-radius:0 10px 10px 0}
+.btns button{padding:11px 16px;margin:6px 8px 0 0;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+details{margin-top:10px}summary{cursor:pointer;color:var(--acc2)}
+pre{overflow:auto;background:#0a0e1a;padding:14px;border-radius:12px;font-size:12px;max-height:340px}
+footer{color:var(--mut);font-size:14px;line-height:1.6}
+.hidden{display:none}
+@media print{.run,.btns,.scen{display:none}body{background:#fff;color:#000}.card{border-color:#ccc;background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="badges"><span>Open Agentic Website</span><span>Public agent-network.json</span><span>Browser runtime</span><span>Zero backend</span><span>No API key needed</span></div>
+<h1>Errand<span class="mesh">Mesh</span></h1>
+<p class="tag">The hardest part of a big life errand is not any single step — it is not knowing how many steps there are. Tell ErrandMesh one goal, and a network of six small agents running <b>entirely in your browser</b> turns it into a dated, budgeted, cross-site errand map.</p>
+</header>
+
+<section class="card" aria-label="Your goal">
+<h2>1 · Your goal</h2>
+<div class="scen" role="group" aria-label="Scenario">
+<button type="button" data-scen="moving" aria-pressed="true">🏠 Moving home<small>Lease, utilities, address changes</small></button>
+<button type="button" data-scen="travel" aria-pressed="false">✈️ Traveling abroad<small>Passport, visa, bookings, packing</small></button>
+<button type="button" data-scen="business" aria-pressed="false">🛍️ Opening a small shop<small>Licence, lease, suppliers, launch</small></button>
+</div>
+<label for="goal">Describe your goal in your own words</label>
+<input id="goal" value="I'm moving to a new city next month with my cat">
+<div class="grid">
+<div><label for="city">City / destination</label><input id="city" value="Austin"></div>
+<div><label for="date">Target date</label><input id="date" type="date"></div>
+<div><label for="budget">Budget (USD)</label><input id="budget" type="number" value="3000" min="0"></div>
+<div><label for="people">Household size</label><select id="people"><option>1</option><option selected>2</option><option>3</option><option>4+</option></select></div>
+<div><label for="pet">Pet coming along?</label><select id="pet"><option value="yes" selected>Yes</option><option value="no">No</option></select></div>
+</div>
+<button class="run" id="run">▶ Run the agent network</button>
+<details><summary>⚙ Optional: use your own LLM (BYOK)</summary>
+<p style="color:var(--mut)">ErrandMesh runs offline with a deterministic rule engine — no key required, nothing is sent anywhere. If you prefer, configure your own provider here; the key is stored only in your browser's localStorage and never sent to us (there is no server).</p>
+<div class="grid">
+<div><label for="provider">Provider</label><select id="provider"><option>Offline rule engine (default)</option><option>Otari</option><option>OpenRouter</option><option>Other OpenAI-compatible</option></select></div>
+<div><label for="apikey">Your API key (optional)</label><input id="apikey" type="password" placeholder="Stored locally only" autocomplete="off"></div>
+</div>
+<button class="btns" id="savekey" type="button" style="padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;margin-top:10px">Save locally</button>
+<span id="keymsg" style="color:var(--acc2)"></span>
+</details>
+</section>
+
+<section class="card" aria-label="Agent network">
+<h2>2 · The agent network at work</h2>
+<div class="agents" id="agents"></div>
+<div id="log" aria-live="polite"></div>
+</section>
+
+<section class="card hidden" id="results" aria-label="Errand map">
+<h2>3 · Your errand map</h2>
+<div id="summary"></div>
+<h3>🗓 Timeline (Planner Agent)</h3><div id="timeline"></div>
+<h3>💰 Budget (Budget Agent)</h3><div id="budgetOut"></div>
+<h3>🗂 Documents to prepare (Documents Agent)</h3><div id="docs"></div>
+<h3>🧭 Cross-site errand cards (Errands Agent)</h3>
+<p style="color:var(--mut)">Each card points to the public entry point where the errand is actually done. ErrandMesh never asks for your credentials — you sign in and submit on the official site yourself, then tick the receipt here.</p>
+<div class="errands" id="errands"></div>
+<h3>🔎 Reviewer Agent</h3><div id="review"></div>
+<div class="btns">
+<button id="dlMd" type="button">⬇ Download checklist (.md)</button>
+<button id="dlIcs" type="button">⬇ Download reminders (.ics)</button>
+<button id="printBtn" type="button">🖨 Print</button>
+<button id="clearBtn" type="button">🗑 Clear my saved data</button>
+</div>
+</section>
+
+<section class="card" aria-label="Open specification">
+<h2>Open by construction</h2>
+<p style="color:var(--mut);line-height:1.6">This site is an <b>open agentic website</b>: its agent network is a public, declarative JSON file, executed by a browser runtime, with an interface for humans — and callable by other agentic websites. Inspect it, fork it, or point your own agents at it.</p>
+<div class="btns">
+<button id="viewJson" type="button">View agent-network.json</button>
+<a href="agent-network.json" download><button type="button">Download agent-network.json</button></a>
+<a href="agent-manifest.json"><button type="button">agent-manifest.json</button></a>
+</div>
+<pre id="jsonView" class="hidden"></pre>
+</section>
+
+<footer>
+<p>Privacy: everything runs in your browser. Your inputs and progress are stored only in localStorage on this device; use “Clear my saved data” to erase them. Cost figures are planning estimates, not official fees — always confirm on the official site linked from each errand card.</p>
+<p>Built for the Open Agentic Web Challenge (Cognizant AI Lab · Mozilla · MIT Media Lab NANDA · AWS · UT Austin · AI Commons).</p>
+</footer>
+</div>
+<script src="runtime.js"></script>
+</body>
+</html>
